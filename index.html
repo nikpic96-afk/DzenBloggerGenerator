@@ -1,0 +1,984 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Генератор блогеров для Дзена</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --panel: #ffffff;
+      --ink: #1d252d;
+      --muted: #61707f;
+      --line: #dce3ea;
+      --accent: #0f7b8a;
+      --accent-2: #2e6f40;
+      --warn: #a55721;
+      --chip: #edf6f7;
+      --shadow: 0 12px 35px rgba(31, 43, 55, 0.09);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.45;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(330px, 430px) minmax(0, 1fr);
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+      padding: 22px;
+      background: #fbfcfd;
+      border-right: 1px solid var(--line);
+    }
+
+    .workspace {
+      padding: 24px;
+      overflow: auto;
+    }
+
+    .brand {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: flex-start;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+
+    .sub {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .badge {
+      flex: 0 0 auto;
+      padding: 6px 9px;
+      border: 1px solid #cfe2e5;
+      background: var(--chip);
+      color: #175d66;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .section {
+      padding: 16px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section:first-of-type {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    .section h2 {
+      margin: 0 0 12px;
+      font-size: 15px;
+    }
+
+    label {
+      display: block;
+      margin: 12px 0 6px;
+      color: #33414e;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+      padding: 10px 11px;
+      outline: none;
+    }
+
+    textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15, 123, 138, 0.12);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      background: #e9eef2;
+      border-radius: 8px;
+    }
+
+    .segmented button {
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: #43515e;
+      padding: 8px 7px;
+      cursor: pointer;
+      font-size: 13px;
+      min-height: 36px;
+    }
+
+    .segmented button.active {
+      background: #fff;
+      color: var(--accent);
+      box-shadow: 0 1px 4px rgba(30, 43, 55, 0.11);
+      font-weight: 700;
+    }
+
+    .checks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .check {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      padding: 9px;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 6px;
+      color: #33414e;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .check input {
+      width: 16px;
+      height: 16px;
+      padding: 0;
+      accent-color: var(--accent);
+    }
+
+    .actions {
+      position: sticky;
+      bottom: 0;
+      display: grid;
+      grid-template-columns: 1fr 44px 44px;
+      gap: 9px;
+      padding-top: 14px;
+      background: linear-gradient(rgba(251, 252, 253, 0), #fbfcfd 24%);
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 7px;
+      min-height: 42px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .icon-btn {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      min-height: 42px;
+      background: #fff;
+      color: #34434f;
+      cursor: pointer;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .btn:hover, .icon-btn:hover {
+      filter: brightness(0.98);
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .topbar h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .output {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 16px;
+      border-bottom: 1px solid var(--line);
+      background: #fbfcfd;
+    }
+
+    .panel-head h3 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .panel-body {
+      padding: 16px;
+    }
+
+    .profile-title {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .avatar {
+      display: grid;
+      place-items: center;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: #dff0ed;
+      color: #166052;
+      font-size: 28px;
+      font-weight: 800;
+    }
+
+    .profile-title h3 {
+      margin: 0;
+      font-size: 24px;
+    }
+
+    .profile-title p {
+      margin: 4px 0 0;
+      color: var(--muted);
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .kpi {
+      padding: 11px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fbfcfd;
+    }
+
+    .kpi strong {
+      display: block;
+      font-size: 18px;
+    }
+
+    .kpi span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .block {
+      margin-top: 18px;
+    }
+
+    .block h4 {
+      margin: 0 0 9px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0;
+      color: #2d3b46;
+    }
+
+    .list {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .list li {
+      padding: 10px 11px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip {
+      padding: 6px 9px;
+      border-radius: 999px;
+      background: #ecf4ef;
+      color: #285b37;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .content-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .content-table th,
+    .content-table td {
+      padding: 10px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+    }
+
+    .content-table th {
+      color: #3f4d59;
+      background: #fbfcfd;
+      font-size: 12px;
+    }
+
+    .score {
+      display: grid;
+      gap: 10px;
+    }
+
+    .bar {
+      height: 10px;
+      border-radius: 999px;
+      background: #e6edf1;
+      overflow: hidden;
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      background: var(--accent-2);
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+      padding: 16px;
+      background: #101820;
+      color: #eff7fb;
+      border-radius: 8px;
+      font-size: 13px;
+      max-height: 520px;
+      overflow: auto;
+    }
+
+    .copy-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: #2f404c;
+      padding: 7px 10px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .notice {
+      border-left: 4px solid var(--warn);
+      padding: 11px 12px;
+      background: #fff8f2;
+      color: #5b3820;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 1040px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+        height: auto;
+      }
+
+      .output {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .sidebar, .workspace {
+        padding: 16px;
+      }
+
+      .grid-2, .checks, .kpis {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div>
+          <h1>Генератор блогеров для Дзена</h1>
+          <p class="sub">Собирает “Библию канала” по логике курса: аватар, концепция, позиционирование, упаковка и контент-план.</p>
+        </div>
+        <span class="badge">Dzen 2026</span>
+      </div>
+
+      <section class="section">
+        <h2>Исходные данные</h2>
+        <label for="niche">Ниша</label>
+        <input id="niche" value="семейные истории и жизненные конфликты">
+
+        <label for="goal">Цель канала</label>
+        <select id="goal">
+          <option>быстрый старт и рост рекомендаций</option>
+          <option>долгосрочный экспертный канал</option>
+          <option>комментарии и вовлечение</option>
+          <option>монетизация через регулярные статьи</option>
+        </select>
+
+        <div class="grid-2">
+          <div>
+            <label for="age">Возраст ядра</label>
+            <select id="age">
+              <option>35-55</option>
+              <option>25-40</option>
+              <option>45-65</option>
+              <option>55+</option>
+            </select>
+          </div>
+          <div>
+            <label for="gender">Фокус</label>
+            <select id="gender">
+              <option>женская аудитория</option>
+              <option>мужская аудитория</option>
+              <option>смешанная аудитория</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="readerPain">Главная боль читателя</label>
+        <textarea id="readerPain">хочет узнавать себя в историях, спорить в комментариях и получать чувство справедливости в финале</textarea>
+      </section>
+
+      <section class="section">
+        <h2>Модель блогера</h2>
+        <label>Архетип</label>
+        <div class="segmented" id="archetype">
+          <button class="active" data-value="рассказчик">Рассказчик</button>
+          <button data-value="эксперт">Эксперт</button>
+          <button data-value="куратор">Куратор</button>
+        </div>
+
+        <label for="tone">Тон</label>
+        <select id="tone">
+          <option>живой, разговорный, с эмоциональными крючками</option>
+          <option>спокойный, экспертный, уверенный</option>
+          <option>ироничный, наблюдательный, короткими сценами</option>
+          <option>теплый, личный, доверительный</option>
+        </select>
+
+        <label for="format">Основной формат</label>
+        <select id="format">
+          <option>Суд присяжных</option>
+          <option>практические разборы</option>
+          <option>истории с открытым финалом</option>
+          <option>подборки и чек-листы</option>
+        </select>
+
+        <label for="frequency">Частота публикаций</label>
+        <select id="frequency">
+          <option>1 статья в день</option>
+          <option>4 статьи в неделю</option>
+          <option>2-3 статьи в неделю</option>
+          <option>2 статьи в день</option>
+        </select>
+      </section>
+
+      <section class="section">
+        <h2>Контент</h2>
+        <label for="subniches">Подниши через запятую</label>
+        <textarea id="subniches">свекровь и границы, наследство, взрослые дети, работа и начальство, соседи, подруги и предательство</textarea>
+
+        <label for="triggerWords">Слова-триггеры</label>
+        <textarea id="triggerWords">молчала, терпела, наконец-то, при всех, честно, после этого, не ожидала, поставила на место</textarea>
+
+        <div class="checks">
+          <label class="check"><input type="checkbox" id="comments" checked> вопрос в финале</label>
+          <label class="check"><input type="checkbox" id="metrics" checked> цифры в истории</label>
+          <label class="check"><input type="checkbox" id="controversy" checked> спорный отпор</label>
+          <label class="check"><input type="checkbox" id="safe" checked> без рискованных тем</label>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button class="btn" id="generate">Сгенерировать</button>
+        <button class="icon-btn" id="randomize" title="Случайный вариант">↻</button>
+        <button class="icon-btn" id="reset" title="Вернуть пример">⌂</button>
+      </div>
+    </aside>
+
+    <section class="workspace">
+      <div class="topbar">
+        <div>
+          <h2>Профиль блогера и канал</h2>
+          <div class="meta" id="meta">Готов к генерации</div>
+        </div>
+        <div class="copy-row">
+          <button class="mini-btn" id="copy">Копировать</button>
+          <button class="mini-btn" id="download">Скачать MD</button>
+        </div>
+      </div>
+
+      <div class="output">
+        <article class="panel">
+          <div class="panel-head">
+            <h3>Библия канала</h3>
+            <span class="small" id="seedLabel"></span>
+          </div>
+          <div class="panel-body" id="profile"></div>
+        </article>
+
+        <aside class="panel">
+          <div class="panel-head">
+            <h3>Промпт и экспорт</h3>
+            <span class="small">для ChatGPT / Claude / Woome</span>
+          </div>
+          <div class="panel-body">
+            <pre id="markdown"></pre>
+            <div class="notice">Инструмент не копирует текст курса дословно: он использует структуру “аватар → концепция → позиционирование → план → проверка”.</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    const names = {
+      storyteller: ['Тихая Правда', 'Соседи всё слышали', 'Без лишних слов', 'Семейный протокол', 'После ужина'],
+      expert: ['Дзен-разбор', 'Практика канала', 'Смысл и формат', 'Контент без хаоса', 'Канал по плану'],
+      curator: ['Полезная лента', 'Навигатор Дзена', 'Тема дня', 'Собрано для вас', 'Умная подборка']
+    };
+
+    const authorNames = ['Анна Мирная', 'Марина Ветрова', 'Ольга Северова', 'Игорь Соколов', 'Елена Ладная', 'Дмитрий Ровный'];
+    const cities = ['Москва', 'Екатеринбург', 'Казань', 'Нижний Новгород', 'Ростов-на-Дону', 'Самара'];
+    const jobs = ['редактор', 'бывший HR', 'психолог-практик', 'журналист', 'учитель', 'маркетолог'];
+
+    const defaultState = {
+      niche: 'семейные истории и жизненные конфликты',
+      goal: 'быстрый старт и рост рекомендаций',
+      age: '35-55',
+      gender: 'женская аудитория',
+      readerPain: 'хочет узнавать себя в историях, спорить в комментариях и получать чувство справедливости в финале',
+      archetype: 'рассказчик',
+      tone: 'живой, разговорный, с эмоциональными крючками',
+      format: 'Суд присяжных',
+      frequency: '1 статья в день',
+      subniches: 'свекровь и границы, наследство, взрослые дети, работа и начальство, соседи, подруги и предательство',
+      triggerWords: 'молчала, терпела, наконец-то, при всех, честно, после этого, не ожидала, поставила на место',
+      comments: true,
+      metrics: true,
+      controversy: true,
+      safe: true
+    };
+
+    let activeArchetype = defaultState.archetype;
+    let lastMarkdown = '';
+
+    function pick(list, seed) {
+      return list[Math.abs(seed) % list.length];
+    }
+
+    function hash(input) {
+      let h = 2166136261;
+      for (let i = 0; i < input.length; i++) {
+        h ^= input.charCodeAt(i);
+        h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
+      }
+      return h >>> 0;
+    }
+
+    function splitList(value) {
+      return value.split(',').map((x) => x.trim()).filter(Boolean);
+    }
+
+    function collect() {
+      return {
+        niche: $('niche').value.trim(),
+        goal: $('goal').value,
+        age: $('age').value,
+        gender: $('gender').value,
+        readerPain: $('readerPain').value.trim(),
+        archetype: activeArchetype,
+        tone: $('tone').value,
+        format: $('format').value,
+        frequency: $('frequency').value,
+        subniches: $('subniches').value.trim(),
+        triggerWords: $('triggerWords').value.trim(),
+        comments: $('comments').checked,
+        metrics: $('metrics').checked,
+        controversy: $('controversy').checked,
+        safe: $('safe').checked
+      };
+    }
+
+    function score(state) {
+      let value = 42;
+      value += splitList(state.subniches).length * 6;
+      value += splitList(state.triggerWords).length * 3;
+      value += state.readerPain.length > 40 ? 12 : 0;
+      value += state.comments ? 8 : 0;
+      value += state.metrics ? 7 : 0;
+      value += state.controversy ? 9 : 0;
+      value += state.safe ? 6 : 0;
+      return Math.min(97, value);
+    }
+
+    function build(state, salt = 0) {
+      const seed = hash(JSON.stringify(state) + salt);
+      const sub = splitList(state.subniches);
+      const triggers = splitList(state.triggerWords);
+      const archetypeKey = state.archetype === 'эксперт' ? 'expert' : state.archetype === 'куратор' ? 'curator' : 'storyteller';
+      const channel = pick(names[archetypeKey], seed);
+      const author = pick(authorNames, seed >> 3);
+      const city = pick(cities, seed >> 5);
+      const job = pick(jobs, seed >> 7);
+      const fanName = state.gender === 'мужская аудитория' ? 'Сергей' : state.gender === 'смешанная аудитория' ? 'Наталья и Андрей' : 'Елена';
+      const fanJob = state.gender === 'мужская аудитория' ? 'мастер участка' : state.gender === 'смешанная аудитория' ? 'офисные сотрудники' : 'главный бухгалтер';
+      const content = makeContentPlan(state, sub, triggers, seed);
+      const readiness = score(state);
+      const positioning = makePositioning(state, channel, sub);
+      const checks = makeChecks(state);
+      const prompt = makePrompt(state, channel, author, fanName, sub, triggers, content);
+
+      return { seed, channel, author, city, job, fanName, fanJob, content, readiness, positioning, checks, prompt };
+    }
+
+    function makePositioning(state, channel, sub) {
+      const audience = state.gender + ' ' + state.age;
+      const promise = state.archetype === 'эксперт'
+        ? `помогает читателю разложить ${state.niche} по понятным причинам, решениям и ошибкам`
+        : state.archetype === 'куратор'
+          ? `отбирает самые цепляющие темы в нише "${state.niche}" и превращает их в регулярную ленту`
+          : `рассказывает ${state.niche} так, чтобы читатель узнавал себя и хотел высказаться`;
+      const diff = state.format === 'Суд присяжных'
+        ? 'каждая публикация строится вокруг конфликта, спорного отпора и прямого вопроса к читателям'
+        : 'каждая публикация заранее привязана к боли аудитории, понятной структуре и одному действию после чтения';
+      return {
+        formula: `${channel} = ${state.niche} для аудитории ${audience}`,
+        promise,
+        difference: diff,
+        rule: `не менять концепцию минимум 3 месяца, публиковать ${state.frequency}, смотреть удержание, дочитывания и комментарии`
+      };
+    }
+
+    function makeContentPlan(state, sub, triggers, seed) {
+      const structures = state.format === 'Суд присяжных'
+        ? ['обвиняемый → пострадавший → цифры → спорный отпор → вопрос', 'сцена → накопление → публичный конфликт → открытый финал', 'крючок → 3 раунда давления → решение на грани → комментарии']
+        : ['боль → причина → пример → вывод → следующий шаг', 'ошибка → последствия → разбор → чек-лист', 'история → наблюдение → правило → вопрос'];
+
+      return Array.from({ length: 10 }, (_, i) => {
+        const topic = sub[i % sub.length] || state.niche;
+        const trigger = triggers[(i + seed) % Math.max(1, triggers.length)] || 'честно';
+        const structure = structures[(i + seed) % structures.length];
+        const title = state.format === 'Суд присяжных'
+          ? `${capitalize(topic)}: ${trigger}, но читатели всё равно спорят, правильно ли она поступила`
+          : `${capitalize(topic)}: ${trigger} простой способ сделать материал сильнее`;
+        return {
+          day: i + 1,
+          subniche: topic,
+          title,
+          structure,
+          comment: state.comments ? 'финальный вопрос обязателен' : 'мягкий вывод без CTA'
+        };
+      });
+    }
+
+    function makeChecks(state) {
+      const list = [
+        'Ниша определена и не смешана с соседними темами',
+        'Есть 3-5 подниш для первых недель',
+        'Аватар читателя описывает поведение в Дзене',
+        'У канала есть отличие от конкурентов',
+        'Первые 10 статей заранее разложены по поднишам',
+        'Описание канала обещает конкретную пользу'
+      ];
+      if (state.comments) list.push('В каждой статье есть вопрос, который вызывает спор или личный опыт');
+      if (state.metrics) list.push('В историях используются конкретные числа, сроки, суммы или факты');
+      if (state.controversy) list.push('Финал не закрывает конфликт полностью, а оставляет место для мнений');
+      if (state.safe) list.push('Темы проверяются на риски: медицина, финансы, насилие, кликбейт, чужие данные');
+      return list;
+    }
+
+    function makePrompt(state, channel, author, fanName, sub, triggers, content) {
+      return `Ты редактор канала Дзена. Создай материалы для канала по этой Библии.
+
+Канал: ${channel}
+Автор: ${author}
+Ниша: ${state.niche}
+Архетип: ${state.archetype}
+Формат: ${state.format}
+Тон: ${state.tone}
+Частота: ${state.frequency}
+Аудитория: ${state.gender}, ${state.age}
+Аватар фаната: ${fanName}. Главная потребность: ${state.readerPain}
+Подниши: ${sub.join(', ')}
+Слова-триггеры: ${triggers.join(', ')}
+
+Правила:
+1. Пиши уникально, не копируй примеры и шаблонные фразы.
+2. Перед статьёй делай короткий план: конфликт, факты, структура, финальный вопрос.
+3. Для формата "Суд присяжных" держи баланс: часть читателей поддержит героя, часть скажет "перегнул".
+4. Избегай кликбейта, опасных советов, подробностей насилия, медицинских и финансовых обещаний.
+5. В конце дай 5 вариантов заголовка и один лучший.
+
+Первая тема:
+${content[0].title}
+
+Структура:
+${content[0].structure}`;
+    }
+
+    function capitalize(text) {
+      return text.charAt(0).toUpperCase() + text.slice(1);
+    }
+
+    function render(result, state) {
+      $('seedLabel').textContent = `seed ${result.seed}`;
+      $('meta').textContent = `Сгенерировано: ${new Date().toLocaleString('ru-RU')}`;
+      const initials = result.author.split(' ').map((x) => x[0]).join('').slice(0, 2);
+
+      $('profile').innerHTML = `
+        <div class="profile-title">
+          <div class="avatar">${initials}</div>
+          <div>
+            <h3>${result.channel}</h3>
+            <p>${result.author}, ${result.job}, ${result.city}</p>
+          </div>
+        </div>
+
+        <div class="kpis">
+          <div class="kpi"><strong>${result.readiness}%</strong><span>готовность</span></div>
+          <div class="kpi"><strong>${splitList(state.subniches).length}</strong><span>подниш</span></div>
+          <div class="kpi"><strong>10</strong><span>статей</span></div>
+          <div class="kpi"><strong>${state.frequency.split(' ')[0]}</strong><span>ритм</span></div>
+        </div>
+
+        <div class="score">
+          <div class="bar"><span style="width:${result.readiness}%"></span></div>
+          <div class="small">Оценка повышается за подниши, триггеры, конкретную боль, вопрос в финале, цифры и безопасную редактуру.</div>
+        </div>
+
+        <div class="block">
+          <h4>Аватар фаната</h4>
+          <ul class="list">
+            <li><strong>${result.fanName}</strong>, ${state.age}, ${result.fanJob}. Заходит в Дзен, чтобы ${state.readerPain}.</li>
+            <li>Кликает на конкретные конфликты, узнаваемые ситуации, честные формулировки и финалы, где можно поспорить.</li>
+            <li>Не любит пустые морали, длинные вступления, слишком гладкие примирения и очевидный кликбейт.</li>
+          </ul>
+        </div>
+
+        <div class="block">
+          <h4>Концепция</h4>
+          <ul class="list">
+            <li><strong>Формула:</strong> ${result.positioning.formula}</li>
+            <li><strong>Обещание:</strong> ${result.positioning.promise}</li>
+            <li><strong>Отстройка:</strong> ${result.positioning.difference}</li>
+            <li><strong>Правило курса:</strong> ${result.positioning.rule}</li>
+          </ul>
+        </div>
+
+        <div class="block">
+          <h4>Подниши и триггеры</h4>
+          <div class="chips">${splitList(state.subniches).map((x) => `<span class="chip">${x}</span>`).join('')}</div>
+          <div style="height:10px"></div>
+          <div class="chips">${splitList(state.triggerWords).map((x) => `<span class="chip">${x}</span>`).join('')}</div>
+        </div>
+
+        <div class="block">
+          <h4>Первые 10 публикаций</h4>
+          <table class="content-table">
+            <thead><tr><th>День</th><th>Подниша</th><th>Заголовок</th><th>Структура</th></tr></thead>
+            <tbody>
+              ${result.content.map((row) => `
+                <tr>
+                  <td>${row.day}</td>
+                  <td>${row.subniche}</td>
+                  <td>${row.title}</td>
+                  <td>${row.structure}<br><span class="small">${row.comment}</span></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="block">
+          <h4>Чек-лист перед запуском</h4>
+          <ul class="list">${result.checks.map((x) => `<li>${x}</li>`).join('')}</ul>
+        </div>
+      `;
+
+      lastMarkdown = toMarkdown(result, state);
+      $('markdown').textContent = lastMarkdown;
+    }
+
+    function toMarkdown(result, state) {
+      return `# Библия канала Дзена: ${result.channel}
+
+## Автор
+${result.author}, ${result.job}, ${result.city}
+
+## Ниша
+${state.niche}
+
+## Аватар фаната
+${result.fanName}, ${state.age}, ${result.fanJob}.
+Главная потребность: ${state.readerPain}
+
+## Концепция
+- Формула: ${result.positioning.formula}
+- Обещание: ${result.positioning.promise}
+- Отстройка: ${result.positioning.difference}
+- Ритм: ${state.frequency}
+- Тон: ${state.tone}
+
+## Подниши
+${splitList(state.subniches).map((x) => `- ${x}`).join('\n')}
+
+## Слова-триггеры
+${splitList(state.triggerWords).map((x) => `- ${x}`).join('\n')}
+
+## Первые 10 публикаций
+${result.content.map((row) => `${row.day}. ${row.title}\n   Подниша: ${row.subniche}\n   Структура: ${row.structure}\n   Комментарии: ${row.comment}`).join('\n')}
+
+## Чек-лист
+${result.checks.map((x) => `- [ ] ${x}`).join('\n')}
+
+## Промпт для генерации статьи
+${result.prompt}`;
+    }
+
+    function generate(salt = 0) {
+      const state = collect();
+      const result = build(state, salt);
+      render(result, state);
+    }
+
+    function restoreDefaults() {
+      Object.entries(defaultState).forEach(([key, value]) => {
+        const el = $(key);
+        if (!el) return;
+        if (el.type === 'checkbox') el.checked = value;
+        else el.value = value;
+      });
+      activeArchetype = defaultState.archetype;
+      document.querySelectorAll('#archetype button').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.value === activeArchetype);
+      });
+      generate(0);
+    }
+
+    document.querySelectorAll('#archetype button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeArchetype = btn.dataset.value;
+        document.querySelectorAll('#archetype button').forEach((item) => item.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+
+    $('generate').addEventListener('click', () => generate(0));
+    $('randomize').addEventListener('click', () => generate(Date.now()));
+    $('reset').addEventListener('click', restoreDefaults);
+
+    $('copy').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(lastMarkdown);
+      $('copy').textContent = 'Скопировано';
+      setTimeout(() => $('copy').textContent = 'Копировать', 1100);
+    });
+
+    $('download').addEventListener('click', () => {
+      const blob = new Blob([lastMarkdown], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'dzen-blogger-profile.md';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    restoreDefaults();
+  </script>
+</body>
+</html>

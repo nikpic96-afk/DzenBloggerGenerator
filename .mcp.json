@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "antilogin": {
+      "command": "C:\\WINDOWS\\system32\\cmd.exe",
+      "args": [
+        "/d",
+        "/s",
+        "/c",
+        "C:\\Users\\admin\\AppData\\Local\\Programs\\antilogin-app\\antilogin-mcp.cmd"
+      ],
+      "env": {
+        "ANTILOGIN_MCP_CLIENT_ID": "${ANTILOGIN_MCP_CLIENT_ID}",
+        "ANTILOGIN_MCP_CLIENT_SECRET": "${ANTILOGIN_MCP_CLIENT_SECRET}"
+      }
+    }
+  }
+}
